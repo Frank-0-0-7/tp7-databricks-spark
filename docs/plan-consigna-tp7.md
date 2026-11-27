@@ -22,7 +22,7 @@ Objetivo: completar únicamente las tareas necesarias sobre el notebook del TP7 
 - [x] **Asegurar orden consistente en los 3 gráficos:** aplicar `.orderBy("species")` antes de `.toPandas()` en los 3 gráficos, y ordenar las columnas del pivote del gráfico 3 en orden lógico (`pequeno (<2.5cm)`, `mediano (2.5-4.8cm)`, `grande (>4.8cm)`).
 - [x] **Completar y corregir comentarios del código:** agregar comentarios breves en las celdas de gráficos, corregir `-- Verificación de esquema` → `-- Verificación de datos` en los `SELECT *`, y corregir `# Load data incrementaly...` → español consistente.
 - [x] **Agregar sección de Conclusiones generales:** incluir un cierre breve sintetizando el proceso ETL seguido y los resultados principales antes de *"Posibles mejoras y consultas para feedback"*.
-- [ ] **Limpieza final del notebook:** eliminar la celda vacía al final y renombrar el archivo/metadata `Resolucion - Agus` a un nombre grupal (ej. `tp7_databricks_spark.ipynb`).
+- [x] **Limpieza final del notebook:** eliminar la celda vacía al final y renombrar el archivo/metadata `Resolucion - Agus` a un nombre grupal (ej. `tp7_databricks_spark.ipynb`).
 
 ## Fase 4 — Ejecución en Databricks, Tests y Empaquetado Final (Etapa 6)
 
