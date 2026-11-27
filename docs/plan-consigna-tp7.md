@@ -7,9 +7,9 @@ Objetivo: completar únicamente las tareas necesarias sobre el notebook del TP7 
 ---
 
 ## Fase 1 — Portabilidad del Entorno y Datos (Etapas 1 y 2)
-- [ ] **Agregar `data/iris.csv` al proyecto** (actualmente `data/` solo tiene `.gitkeep`).
-- [ ] **Hacer portable la configuración de Unity Catalog:** anteponer `CREATE CATALOG IF NOT EXISTS tp7_databricks_spark` y `CREATE SCHEMA IF NOT EXISTS iris_species` (con comentario aclaratorio por si el workspace restringe creación de catálogos).
-- [ ] **Validar la ruta del CSV al copiar al volumen:** verificar `os.path.exists("../data/iris.csv")` y mostrar un mensaje claro indicando subir `iris.csv` a `/Volumes/{catalog}/{schema}/raw_data/iris.csv` si no existe.
+- [ ] **Alinear la carga del CSV con Unity Catalog Volume:** el archivo `iris.csv` ya existe en el workspace en `/Volumes/tp7_databricks_spark/iris_species/raw_data/iris.csv`. Mantener la lectura directa desde ese volumen de Unity Catalog como fuente principal; usar `../data/iris.csv` solo como *fallback* si el archivo aún no existe en el volumen (con `os.path.exists("../data/iris.csv")` y mensaje claro en caso de ausencia).
+- [ ] **Incluir copia local de `data/iris.csv` en el repositorio:** actualmente `data/` solo tiene `.gitkeep`; agregar `data/iris.csv` (mismo archivo que el volumen) para que el proyecto y el `.rar` sean reproducibles en el workspace del docente.
+- [ ] **Hacer portable la configuración de Unity Catalog:** anteponer `CREATE CATALOG IF NOT EXISTS tp7_databricks_spark` y `CREATE SCHEMA IF NOT EXISTS iris_species` (con comentario aclaratorio por si el workspace del docente restringe creación de catálogos).
 - [ ] **Ampliar la exploración inicial con Spark SQL en Bronze:** agregar una consulta sobre `iris_bronze` que muestre conteo total, conteo por `species`, cantidad de nulos por columna y detección de duplicados exactos antes de pasar a Silver.
 
 ## Fase 2 — Transformaciones, JOIN y Validación Delta Lake (Etapas 3 y 4)
@@ -29,7 +29,7 @@ Objetivo: completar únicamente las tareas necesarias sobre el notebook del TP7 
 > **Regla de rama y ejecución (IDE + Databricks Web):** Todas las modificaciones del proyecto, pruebas y el `Run all` deben ejecutarse **exclusivamente en la rama `entrega-base-tp7`** (tanto en el repositorio local del IDE como en el Git Folder vinculado en Databricks Web), utilizando el **plugin activo de Databricks** conectado a este mismo repositorio.
 
 - [ ] **Verificar rama y subir cambios a `entrega-base-tp7`:** confirmar que el IDE está en `entrega-base-tp7` (sin tocar `main` ni otras ramas), commitear las modificaciones del proyecto y hacer push a `origin/entrega-base-tp7`.
-- [ ] **Sincronizar el repo en Databricks Web en `entrega-base-tp7`:** mediante el plugin activo de Databricks (CLI / MCP), verificar que el Git Folder del proyecto en Databricks apunte exclusivamente a la rama `entrega-base-tp7` y hacer pull de los últimos cambios.
+- [ ] **Sincronizar el Git Folder en Databricks Web en `entrega-base-tp7`:** mediante el plugin activo de Databricks (CLI / MCP), verificar que el repo existente en `/Repos/chirinofranco59@gmail.com/tp7-databricks-spark` siga en la rama `entrega-base-tp7` y hacer pull de los últimos cambios.
 - [ ] **Ejecutar `Run all` y tests en Databricks conectado:** correr el notebook completo (`Run all`) y las validaciones de integridad directamente en el workspace de Databricks sobre la rama `entrega-base-tp7` usando el plugin de Databricks, verificando que todas las celdas, tablas, `DESCRIBE DETAIL`, `DESCRIBE HISTORY` y los 3 gráficos se ejecuten sin errores.
 - [ ] **Exportar el `.ipynb` con todas las salidas guardadas:** descargar/exportar el notebook ejecutado desde Databricks verificando que `outputs` contenga las tablas y los 3 gráficos renderizados.
 - [ ] **Armar la entrega final:** empaquetar manteniendo la estructura `notebooks/<notebook>.ipynb` y `data/iris.csv` (y dejar la rama `entrega-base-tp7` actualizada).
