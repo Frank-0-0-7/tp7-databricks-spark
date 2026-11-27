@@ -48,6 +48,7 @@ checkpoints/
 data/*
 # Excepción: Mantener en Git solo la muestra pequeña de prueba
 !data/sample_ventas.csv
+!data/iris.csv
 !data/.gitkeep
 
 # ------------------------------------------------------------------------------
