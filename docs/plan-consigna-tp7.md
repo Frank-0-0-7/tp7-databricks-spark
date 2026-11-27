@@ -13,7 +13,7 @@ Objetivo: completar únicamente las tareas necesarias sobre el notebook del TP7 
 - [x] **Ampliar la exploración inicial con Spark SQL en Bronze:** agregar una consulta sobre `iris_bronze` que muestre conteo total, conteo por `species`, cantidad de nulos por columna y detección de duplicados exactos antes de pasar a Silver.
 
 ## Fase 2 — Transformaciones, JOIN y Validación Delta Lake (Etapas 3 y 4)
-- [ ] **Completar limpieza de nulos en Silver:** agregar `AND species IS NOT NULL` en el `WHERE` de `iris_silver`.
+- [x] **Completar limpieza de nulos en Silver:** agregar `AND species IS NOT NULL` en el `WHERE` de `iris_silver`.
 - [ ] **Agregar un `JOIN` simple en Gold:** crear una tabla o consulta de resumen en Gold que una `iris_species_metrics_gold` con `iris_thresholds_gold` mediante `INNER JOIN ... ON m.species = t.species`.
 - [ ] **Explicitar sección de Delta Lake (Etapa 4):** agregar encabezado Markdown para la verificación Delta y separar `DESCRIBE DETAIL iris_silver;` y `DESCRIBE HISTORY iris_silver;` en **dos celdas `%sql` independientes** para que ambas salidas queden visibles.
 - [ ] **Validar integridad leyendo desde Delta Lake:** agregar una consulta que compare `COUNT(*)` de `iris_bronze` vs. `iris_silver` vs. `SUM(sample_count)` de `iris_species_metrics_gold`, y confirme `0` nulos y `0` duplicados en `iris_silver`.
