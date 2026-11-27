@@ -9,7 +9,7 @@ Objetivo: completar únicamente las tareas necesarias sobre el notebook del TP7 
 ## Fase 1 — Portabilidad del Entorno y Datos (Etapas 1 y 2)
 - [x] **Alinear la carga del CSV con Unity Catalog Volume:** el archivo `iris.csv` ya existe en el workspace en `/Volumes/tp7_databricks_spark/iris_species/raw_data/iris.csv`. Mantener la lectura directa desde ese volumen de Unity Catalog como fuente principal; usar `../data/iris.csv` solo como *fallback* si el archivo aún no existe en el volumen (con `os.path.exists("../data/iris.csv")` y mensaje claro en caso de ausencia).
 - [ ] **Incluir copia local de `data/iris.csv` en el repositorio:** actualmente `data/` solo tiene `.gitkeep`; agregar `data/iris.csv` (mismo archivo que el volumen) para que el proyecto y el `.rar` sean reproducibles en el workspace del docente.
-- [ ] **Hacer portable la configuración de Unity Catalog:** anteponer `CREATE CATALOG IF NOT EXISTS tp7_databricks_spark` y `CREATE SCHEMA IF NOT EXISTS iris_species` (con comentario aclaratorio por si el workspace del docente restringe creación de catálogos).
+- [x] **Hacer portable la configuración de Unity Catalog:** anteponer `CREATE CATALOG IF NOT EXISTS tp7_databricks_spark` y `CREATE SCHEMA IF NOT EXISTS iris_species` (con comentario aclaratorio por si el workspace del docente restringe creación de catálogos).
 - [ ] **Ampliar la exploración inicial con Spark SQL en Bronze:** agregar una consulta sobre `iris_bronze` que muestre conteo total, conteo por `species`, cantidad de nulos por columna y detección de duplicados exactos antes de pasar a Silver.
 
 ## Fase 2 — Transformaciones, JOIN y Validación Delta Lake (Etapas 3 y 4)
