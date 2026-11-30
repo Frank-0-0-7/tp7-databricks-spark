@@ -1,0 +1,43 @@
+resources:
+  jobs:
+    tp7_iris_medallion_pipeline:
+      name: tp7_iris_medallion_pipeline
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      parameters:
+        - name: env
+          default: ${var.env}
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: 01_bronze
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 30000
+          run_if: ALL_SUCCESS
+
+        - task_key: 02_silver
+          depends_on:
+            - task_key: 01_bronze
+          notebook_task:
+            notebook_path: ../notebooks/02_silver.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 30000
+          run_if: ALL_SUCCESS
+
+        - task_key: 03_gold_y_viz
+          depends_on:
+            - task_key: 02_silver
+          notebook_task:
+            notebook_path: ../notebooks/03_gold_y_viz.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 30000
+          run_if: ALL_SUCCESS
