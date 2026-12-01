@@ -46,8 +46,7 @@ checkpoints/
 # ------------------------------------------------------------------------------
 # Evita subir datasets pesados o particiones completas de datos
 data/*
-# Excepción: Mantener en Git solo la muestra pequeña de prueba
-!data/sample_ventas.csv
+# Excepción: Mantener en Git solo el dataset fuente del proyecto
 !data/iris.csv
 !data/.gitkeep
 
@@ -65,7 +64,7 @@ data/*
 .databrickscfg
 .databricks/
 
-# Variables de entorno y credenciales (claves de AWS, tokens de GitHub/Databricks)
+# Variables de entorno y credenciales (tokens de GitHub/Databricks)
 .env
 .env.*
 *.pem
@@ -82,21 +81,7 @@ htmlcov/
 *.log
 
 # ------------------------------------------------------------------------------
-# 7. Terraform (en caso de haber generado archivos o pruebas de infra)
-# ------------------------------------------------------------------------------
-.terraform/
-*.tfstate
-*.tfstate.*
-crash.log
-*.tfvars
-*.tfvars.json
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
-
-# ------------------------------------------------------------------------------
-# 8. Archivos del Sistema Operativo y Editores (IDEs)
+# 7. Archivos del Sistema Operativo y Editores (IDEs)
 # ------------------------------------------------------------------------------
 .DS_Store
 Thumbs.db
