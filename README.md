@@ -6,97 +6,86 @@
 
 ---
 
-> Trabajo práctico académico desarrollado para la cátedra **Análisis de Datos en la Nube**. El proyecto implementa un flujo ETL completo sobre **Databricks**, **Apache Spark (PySpark / Spark SQL)**, **Unity Catalog** y **Delta Lake** utilizando el dataset clásico de **Iris**.
+## Contexto Académico
+
+Este repositorio contiene la resolución del **Trabajo Práctico N° 7** correspondiente a la cátedra **Análisis de Datos en la Nube**. El proyecto tiene como finalidad aplicar los fundamentos de ingeniería y análisis de datos en la nube utilizando **Databricks**, **Apache Spark (PySpark y Spark SQL)**, **Unity Catalog** y **Delta Lake**.
+
+A partir de la entrega base en un notebook unificado, el equipo incorporó además una versión modularizada del pipeline parametrizada con widgets y orquestada mediante **Lakeflow Jobs** y **Databricks Asset Bundles (DABs)**.
 
 ---
 
-## 1. Consigna y Objetivos del Trabajo Práctico
+## Consigna y Objetivos del Trabajo Práctico
 
-De acuerdo con el enunciado oficial ([`docs/TRABAJO PRÁCTICO 7.pdf`](docs/TRABAJO%20PR%C3%81CTICO%207.pdf)), el trabajo práctico tiene como propósito introducir la plataforma Databricks y el procesamiento distribuido de datos con Apache Spark a través de los siguientes objetivos:
+De acuerdo con el enunciado oficial ([`docs/TRABAJO PRÁCTICO 7.pdf`](docs/TRABAJO%20PR%C3%81CTICO%207.pdf)), el trabajo práctico propone abordar las siguientes metas y etapas:
 
-* Familiarizarse con el entorno de Databricks: gestión de cómputo, notebooks y manejo de datos.
-* Diseñar e implementar un proceso **ETL** completo (extracción, transformación y carga).
-* Combinar **Spark SQL** y **Python (PySpark)** para la exploración y manipulación de datos.
-* Utilizar **Delta Lake** como formato de almacenamiento optimizado con validación de integridad.
-* Construir visualizaciones básicas dentro del entorno para interpretar los resultados.
+### Objetivos
+* Familiarizarse con el entorno de **Databricks** (clústeres, notebooks y gestión de datos).
+* Implementar un proceso **ETL básico** (extracción, transformación y carga).
+* Manipular y consultar conjuntos de datos mediante **Spark SQL** y **Python (PySpark)**.
+* Explorar el uso de **Delta Lake** para almacenamiento optimizado y control de integridad.
+* Construir **visualizaciones básicas** orientadas al análisis exploratorio y obtención de conclusiones.
 
-### Etapas solicitadas en el enunciado
-
-1. **Configuración del entorno:** creación del espacio de trabajo, recursos de cómputo y notebooks en Databricks.
-2. **Carga y exploración de datos:** lectura de un archivo CSV de muestra ([`data/iris.csv`](data/iris.csv)) mediante Spark y consultas exploratorias iniciales en Spark SQL.
-3. **Transformaciones de datos:** depuración de registros duplicados y valores nulos, generación de columnas calculadas, agregaciones y *joins* simples.
-4. **Almacenamiento con Delta Lake:** persistencia de los datos transformados en tablas Delta y verificación posterior de su integridad.
-5. **Visualización y análisis:** generación de gráficos comparativos (barras y métricas de distribución) e interpretación de hallazgos.
-6. **Entrega final:** presentación del notebook comentado, síntesis del proceso y los resultados obtenidos, y publicación en un repositorio GitHub.
-
----
-
-## 2. Arquitectura y Decisiones de Diseño
-
-Siguiendo las convenciones aplicadas en [`notebooks/tp7_databricks_spark.ipynb`](notebooks/tp7_databricks_spark.ipynb), la solución se estructura bajo una **Arquitectura Medallion** sobre **Unity Catalog** y **Delta Lake** para separar responsabilidades y garantizar reproducibilidad:
-
-* **Capa Bronze (`iris_bronze`):** ingesta cruda e incremental del archivo fuente `iris.csv` desde un *Volume* de Unity Catalog mediante **`COPY INTO`**, asegurando idempotencia ante re-ejecuciones sin duplicar registros. En el pipeline modular, todas las columnas de origen se ingieren como `STRING` junto con columnas de auditoría (`ingest_timestamp`, `ingest_date`).
-* **Capa Silver (`iris_silver`):** limpieza de registros nulos, vacíos o inválidos y eliminación de duplicados exactos; tipado numérico a `DOUBLE`, asignación de identificador único por fila y cálculo de atributos morfológicos derivados (`sepal_ratio`, `petal_ratio` y `petal_area`). En la versión modular se suman *Data Quality Gates* bloqueantes y propiedades Delta (`optimizeWrite`, `autoCompact`).
-* **Capa Gold y Visualizaciones:** construcción de tablas analíticas mediante vistas temporales y escritura atómica e idempotente con **`INSERT OVERWRITE`**:
-  * `iris_species_metrics_gold`: estadísticas descriptivas por especie (conteo, media, desvío estándar, mínimo y máximo).
-  * `iris_thresholds_gold`: cálculo de percentiles robustos ($p_{25}$, mediana y $p_{75}$) para longitudes y anchos de pétalo y sépalo.
-  * `iris_distribution_bins_gold`: discretización y distribución proporcional por categorías de tamaño de pétalo (`pequeno (<2.5cm)`, `mediano (2.5-4.8cm)`, `grande (>4.8cm)`).
-  * Integración de métricas y umbrales mediante `INNER JOIN` por especie y tres visualizaciones en `matplotlib` (área media de pétalo con desviación estándar, rango intercuartílico con mediana y distribución proporcional por clase).
-* **Auditoría Delta Lake:** verificación del formato transaccional, metadatos e historial de versiones ACID mediante `DESCRIBE DETAIL`, `DESCRIBE HISTORY` y `DESCRIBE EXTENDED`, junto con controles de consistencia entre capas.
+### Etapas planteadas
+1. **Configuración del entorno:** creación de espacio de trabajo, clúster/cómputo y notebook en Databricks.
+2. **Carga y exploración de datos:** ingesta de un archivo CSV público (en este proyecto, el dataset *Iris* ubicado en [`data/iris.csv`](data/iris.csv)) y consultas iniciales con Spark SQL.
+3. **Transformaciones de datos:** limpieza de valores nulos y duplicados, creación de columnas calculadas, agregaciones y `JOIN` simples.
+4. **Almacenamiento con Delta Lake:** persistencia en formato Delta y verificación de integridad y trazabilidad.
+5. **Visualización y análisis:** generación de gráficos comparativos e interpretación técnica de los resultados.
+6. **Entrega final:** documentación del código, síntesis del proceso seguido y publicación en repositorio GitHub.
 
 ---
 
-## 3. Estructura del Repositorio y Modalidades de Entrega
+## Decisiones de Diseño y Arquitectura
 
-El repositorio contempla tanto la entrega académica unificada como una evolución modular orientada a entornos productivos con **Lakeflow Jobs** y **Databricks Asset Bundles (DABs)**:
+Para resolver la consigna siguiendo buenas prácticas de ingeniería de datos, se adoptó una **Arquitectura Medallion** sobre **Unity Catalog** y **Delta Lake**:
+
+* **Capa Bronze (`iris_bronze`):** ingesta cruda e idempotente del archivo `iris.csv` mediante `COPY INTO` desde un volumen de Unity Catalog. En la variante modular, las columnas de origen se conservan como `STRING` junto con metadatos de auditoría (`ingest_timestamp`, `ingest_date`).
+* **Capa Silver (`iris_silver`):** depuración de registros nulos, valores inválidos y duplicados exactos, tipado numérico (`DOUBLE`), asignación de identificador único y cálculo de métricas morfológicas derivadas (`sepal_ratio`, `petal_ratio`, `petal_area`). Se incluye auditoría transaccional sobre Delta Lake (`DESCRIBE DETAIL`, `DESCRIBE HISTORY`) y validaciones de calidad (*Data Quality Gates*).
+* **Capa Gold y Visualización:** construcción idempotente (`INSERT OVERWRITE`) de tablas analíticas orientadas al consumo:
+  * `iris_species_metrics_gold`: estadísticas descriptivas (media, desvío estándar, mínimo y máximo) agrupadas por especie.
+  * `iris_thresholds_gold`: percentiles aproximados (`p25`, mediana, `p75`) para longitud y ancho de pétalo.
+  * `iris_distribution_bins_gold`: discretización del largo de pétalo en categorías (`pequeno (<2.5cm)`, `mediano (2.5-4.8cm)`, `grande (>4.8cm)`).
+  * Integración mediante `INNER JOIN` por especie y gráficos comparativos con `matplotlib`.
+
+---
+
+## Estructura del Repositorio
 
 ```text
-tp7-databricks-spark/
+.
+├── README.md
+├── databricks.yml                                  # Configuración de Databricks Asset Bundle (dev / prod)
 ├── data/
-│   └── iris.csv                                   # Dataset fuente (150 registros morfológicos)
+│   └── iris.csv                                    # Dataset fuente (150 registros, 5 columnas)
 ├── docs/
-│   ├── TRABAJO PRÁCTICO 7.pdf                     # Consigna oficial de la cátedra
-│   ├── plan-consigna-tp7.md                       # Plan de cumplimiento de la consigna base
-│   └── plan-databricks.md                         # Diseño técnico de la arquitectura modular
+│   ├── TRABAJO PRÁCTICO 7.pdf                      # Enunciado oficial de la cátedra
+│   ├── plan-consigna-tp7.md                        # Plan de cumplimiento de la consigna base
+│   └── plan-databricks.md                          # Plan de modularización y arquitectura
 ├── notebooks/
-│   ├── tp7_databricks_spark.ipynb                 # Notebook integral de entrega (con salidas)
-│   ├── setup_entorno.ipynb                        # Inicialización de catálogo, esquemas y volumen
-│   ├── 01_bronze.ipynb                            # Etapa 1: Ingesta cruda (Agustín González)
-│   ├── 02_silver.ipynb                            # Etapa 2: Limpieza y enriquecimiento (Franco Chirino)
-│   └── 03_gold_y_viz.ipynb                        # Etapa 3: Agregaciones Gold y gráficos (Fernando Castro)
-├── resources/
-│   └── tp7_iris_medallion_pipeline.job.yml        # Definición declarativa del Lakeflow Job
-├── databricks.yml                                 # Configuración del bundle (targets dev y prod)
-└── README.md
+│   ├── tp7_databricks_spark.ipynb                  # Notebook integral con la resolución unificada y salidas
+│   ├── setup_entorno.ipynb                         # Inicialización de catálogo, esquemas y volumen landing
+│   ├── 01_bronze.ipynb                             # Etapa Bronze (Agustín González)
+│   ├── 02_silver.ipynb                             # Etapa Silver (Franco Chirino)
+│   └── 03_gold_y_viz.ipynb                         # Etapa Gold y visualizaciones (Fernando Castro)
+└── resources/
+    └── tp7_iris_medallion_pipeline.job.yml         # Definición del Lakeflow Job (01_bronze → 02_silver → 03_gold_y_viz)
 ```
-
-### División de módulos en el pipeline orquestado
-
-| Módulo / Notebook | Etapa | Responsable | Descripción |
-| :--- | :--- | :--- | :--- |
-| [`setup_entorno.ipynb`](notebooks/setup_entorno.ipynb) | Preparación | Agustín González | Crea el catálogo `tp7_databricks_spark`, los esquemas (`landing`, esquemas `dev` por integrante y `iris_species` para `prod`) y carga `iris.csv` en el volumen de aterrizaje. |
-| [`01_bronze.ipynb`](notebooks/01_bronze.ipynb) | Bronze | Agustín González | Parametriza entorno/rutas con widgets e ingesta `iris.csv` de forma idempotente con `COPY INTO` en `iris_bronze`. |
-| [`02_silver.ipynb`](notebooks/02_silver.ipynb) | Silver | Franco Chirino | Tipado seguro (`TRY_CAST`), deduplicación, generación de `iris_id` y variables derivadas en `iris_silver`, con *Data Quality Gates*. |
-| [`03_gold_y_viz.ipynb`](notebooks/03_gold_y_viz.ipynb) | Gold | Fernando Castro | Genera las tres tablas Gold mediante `INSERT OVERWRITE`, audita metadatos y renderiza los gráficos analíticos. |
 
 ---
 
-## 4. Guía de Ejecución y Despliegue
+## Cómo Ejecutar el Proyecto
 
-### Opción A — Ejecución del notebook integral (entrega unificada)
+El repositorio contempla dos modalidades de ejecución:
 
-1. Importar o abrir [`notebooks/tp7_databricks_spark.ipynb`](notebooks/tp7_databricks_spark.ipynb) dentro de un workspace de Databricks (respetando la estructura del repositorio para disponer de [`data/iris.csv`](data/iris.csv) como respaldo local si aún no existe en el volumen de Unity Catalog).
-2. Asociar un cómputo activo (Serverless o clúster con soporte para Unity Catalog y Delta Lake).
-3. Ejecutar **Run all** para reproducir las etapas de configuración, Bronze, Silver, Gold, verificación Delta Lake y visualizaciones.
+### Opción 1: Notebook integral (entrega unificada)
+Para revisar o ejecutar todas las etapas de forma autocontenida en un único archivo, abrir [`notebooks/tp7_databricks_spark.ipynb`](notebooks/tp7_databricks_spark.ipynb) dentro de un workspace de Databricks. El notebook crea el catálogo `tp7_databricks_spark`, el esquema `iris_species` y el volumen `raw_data` si no existen, utilizando [`data/iris.csv`](data/iris.csv) como respaldo local en caso de no hallarse el archivo en el volumen.
 
-### Opción B — Despliegue e instanciación del Lakeflow Job (DABs)
-
-El workflow está definido de forma portable en [`databricks.yml`](databricks.yml) y [`resources/tp7_iris_medallion_pipeline.job.yml`](resources/tp7_iris_medallion_pipeline.job.yml) encadenando `01_bronze` → `02_silver` → `03_gold_y_viz` mediante parámetros de widgets (`env`, `catalog`, `schema`).
+### Opción 2: Pipeline modular con Lakeflow Jobs y DABs
+El workflow orquestado se encuentra definido de forma portable en [`databricks.yml`](databricks.yml) y [`resources/tp7_iris_medallion_pipeline.job.yml`](resources/tp7_iris_medallion_pipeline.job.yml) mediante rutas relativas a `notebooks/`.
 
 #### Prerrequisitos
-
 * [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) instalada (`>= v1.0.0`).
-* Haber ejecutado previamente [`notebooks/setup_entorno.ipynb`](notebooks/setup_entorno.ipynb) en el workspace destino para crear el catálogo `tp7_databricks_spark`, los esquemas y el volumen `/Volumes/tp7_databricks_spark/landing/raw_data/iris.csv`.
+* Haber ejecutado una vez [`notebooks/setup_entorno.ipynb`](notebooks/setup_entorno.ipynb) en el workspace destino para crear el catálogo `tp7_databricks_spark`, los esquemas de equipo/producción y el volumen `landing.raw_data` con `iris.csv`.
 
 #### Paso a paso
 
@@ -111,30 +100,22 @@ El workflow está definido de forma portable en [`databricks.yml`](databricks.ym
    databricks auth login --host https://<tu-workspace>.cloud.databricks.com --profile mi-perfil
    ```
 
-3. **Validar la configuración del bundle:**
+3. **Validar la configuración YAML:**
    ```bash
    databricks bundle validate --strict -t dev --profile mi-perfil
    ```
 
 4. **Desplegar el Lakeflow Job:**
-   * En **desarrollo (`dev`)** *(opcionalmente indicando un esquema personal con `--var`)*:
+   * En **desarrollo (`dev`)** *(opcionalmente especificando un esquema propio con `--var`)*:
      ```bash
      databricks bundle deploy -t dev --var="schema=iris_species_<tu_nombre>" --profile mi-perfil
      ```
-   * En **producción (`prod`)** *(utiliza por defecto `env=prod` y `schema=iris_species`)*:
+   * En **producción (`prod`)** *(utiliza automáticamente `env=prod` y `schema=iris_species`)*:
      ```bash
      databricks bundle deploy -t prod --profile mi-perfil
      ```
 
-5. **Ejecutar el pipeline desde la terminal (o desde la interfaz en *Jobs & Pipelines*):**
+5. **Ejecutar el Job desde la terminal (o desde *Jobs & Pipelines* en la interfaz web):**
    ```bash
    databricks bundle run tp7_iris_medallion_pipeline -t prod --profile mi-perfil
    ```
-
----
-
-## 5. Conclusiones y Resultados Principales
-
-* **Separabilidad morfológica entre especies:** las métricas de la capa Gold y las visualizaciones confirman que *Iris setosa* presenta una morfología compacta y mínima dispersión (100% de sus muestras en la categoría `pequeno (<2.5cm)`), siendo completamente separable del resto. En cambio, *Iris versicolor* e *Iris virginica* muestran una progresión creciente con un leve solapamiento en sus extremos, información clave para definir umbrales en modelos basados en árboles de decisión.
-* **Confiabilidad e idempotencia del pipeline:** la combinación de `COPY INTO` en Bronze e `INSERT OVERWRITE` en Silver y Gold permite re-ejecutar tanto el notebook integral como el Lakeflow Job sin generar duplicados ni inconsistencias.
-* **Gobernanza y portabilidad:** el uso de Unity Catalog, Delta Lake (`DESCRIBE DETAIL` / `DESCRIBE HISTORY`), widgets de parametrización y Databricks Asset Bundles facilita la trazabilidad ACID de los datos y el despliegue reproducible entre workspaces.
