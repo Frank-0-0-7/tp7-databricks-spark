@@ -16,7 +16,7 @@ A partir de la entrega base en un notebook unificado, el equipo incorporó adem�
 
 ## Consigna y Objetivos del Trabajo Práctico
 
-De acuerdo con el enunciado oficial ([`docs/TRABAJO PRÁCTICO 7.pdf`](docs/TRABAJO%20PR%C3%81CTICO%207.pdf)), el trabajo práctico propone abordar las siguientes metas y etapas:
+De acuerdo con el enunciado oficial ([`docs/trabajo-practico-7.pdf`](docs/trabajo-practico-7.pdf)), el trabajo práctico propone abordar las siguientes metas y etapas:
 
 ### Objetivos
 * Familiarizarse con el entorno de **Databricks** (clústeres, notebooks y gestión de datos).
@@ -58,9 +58,7 @@ Para resolver la consigna siguiendo buenas prácticas de ingeniería de datos, s
 ├── data/
 │   └── iris.csv                                    # Dataset fuente (150 registros, 5 columnas)
 ├── docs/
-│   ├── TRABAJO PRÁCTICO 7.pdf                      # Enunciado oficial de la cátedra
-│   ├── plan-consigna-tp7.md                        # Plan de cumplimiento de la consigna base
-│   └── plan-databricks.md                          # Plan de modularización y arquitectura
+│   └── trabajo-practico-7.pdf                      # Enunciado oficial de la cátedra
 ├── notebooks/
 │   ├── tp7_databricks_spark.ipynb                  # Notebook integral con la resolución unificada y salidas
 │   ├── setup_entorno.ipynb                         # Inicialización de catálogo, esquemas y volumen landing
